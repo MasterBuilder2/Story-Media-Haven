@@ -10,7 +10,7 @@ public class TitleSearch extends Application {
     private Stage primaryStage;
     private Scene searchScene;
     private ArrayList<Media> currentResults = new ArrayList<>();
-    public User currentUser = UserSession.getSINGLETON().getCurrentUser();
+    public User currentUser = AccountSession.getSINGLETON().getAsUser();
 
     @Override
     public void start(Stage primaryStage)
@@ -476,7 +476,7 @@ public class TitleSearch extends Application {
 
         //m1.addReview(new Review(4,"Nice",new Date(),currentUser));
         //m1.addReview(new Review(5,"Nice",new Date(),currentUser));
-        UserSession.getSINGLETON().setCurrentUser(u1);
+        AccountSession.getSINGLETON().setCurrentAccount(u1);
 
         u1.submitReview(m1,3, "Not really my kind of story");
 

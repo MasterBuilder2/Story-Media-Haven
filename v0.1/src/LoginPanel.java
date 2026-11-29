@@ -124,13 +124,13 @@ public class LoginPanel extends StackPane {
             //security measure by not determining which one is wrong
             showError("Invalid username or password", "Check your details and try again.");
             passwordField.setText("");
-            UserSession.getSINGLETON().clearSession();      //no account is created if user left mid-account creation
+            AccountSession.getSINGLETON().clearSession();      //no account is created if user left mid-account creation
             return;
         }
 
         if (account instanceof User user) {
             // temporary until Main is built then switches to the reader's screen (no screen switching implemented yet)
-            UserSession.getSINGLETON().setCurrentUser(user);
+            AccountSession.getSINGLETON().setCurrentAccount(user);
             new Alert(Alert.AlertType.INFORMATION, "Welcome, " + account.getUsername() + ".").showAndWait();
             return;
         }
