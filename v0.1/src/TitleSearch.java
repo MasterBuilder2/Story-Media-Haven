@@ -3,6 +3,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.util.ArrayList;
 
@@ -13,7 +16,7 @@ public class TitleSearch extends Application {
     public User currentUser = AccountSession.getSINGLETON().getAsUser();
 
     @Override
-    public void start(Stage primaryStage)
+    public void start(Stage primaryStage) //Search & Discover Screen
     {
         this.primaryStage = primaryStage;
         Pane root = new Pane();
@@ -184,7 +187,7 @@ public class TitleSearch extends Application {
 
     }
 
-    private Scene reviewsScene()
+    private Scene reviewsScene() //Shows the current user's bookmarks
     {
         Pane reviewsRoot = new Pane();
         Button search_discover = createSquareButton("Search & Discover",0,0);
@@ -287,6 +290,22 @@ public class TitleSearch extends Application {
             addInfo.setText("Runtime Minutes: " + ((Movie) media).getRuntimeMinutes() + "\n");
         }
 
+        Button rateMedia = new Button("Review");
+        rateMedia.setLayoutX(300);
+        rateMedia.setLayoutY(600);
+        rateMedia.setPrefSize(300,100);
+
+        rateMedia.setOnAction(e->{
+            // Media Rating System popup
+            Stage ratingWindow = new Stage();
+            ratingWindow.initOwner(primaryStage);
+            ratingWindow.initModality(Modality.APPLICATION_MODAL);
+            ratingWindow.setTitle("Media Rating System");
+            ratingWindow.setScene(ratingSystem(currentUser,media,ratingWindow));
+            ratingWindow.showAndWait();
+            primaryStage.setScene(MediaPageScene(media)); //shows media page with updated reviews
+        });
+
         VBox reviewFeedVBox = new VBox(10);
         ScrollPane reviewScrollPane = new ScrollPane(reviewFeedVBox);
         reviewScrollPane.setFitToWidth(true);
@@ -313,7 +332,7 @@ public class TitleSearch extends Application {
         averageRating.setText("Average rating: " + media.getAverageRating());
 
         mediaRoot.getChildren().addAll(search_discover, favorites, reviews, account,mediaInfo,Synopsis,addInfo,reviewScrollPane,averageRating,
-                addBookmark);
+                addBookmark, rateMedia);
 
 
 
@@ -325,6 +344,107 @@ public class TitleSearch extends Application {
         favorites.setOnAction(e->{primaryStage.setScene(favoritesScene());});
 
         return new Scene(mediaRoot, 1440, 800);
+    }
+
+    private Scene ratingSystem(User user, Media media, Stage ratingWindow){ //User user, Media media
+        Pane ratingRoot = new Pane();
+
+        TextField mediaInfo = new TextField();
+        mediaInfo.setEditable(false);
+        mediaInfo.setFocusTraversable(false);
+
+        mediaInfo.setLayoutX(50);
+        mediaInfo.setLayoutY(50);
+        mediaInfo.setPrefSize(600,50);
+
+
+        if(media instanceof Book)
+        {
+            mediaInfo.setText(media.getTitle() + ", " + ((Book) media).getAuthor() + ", " + media.getReleaseDate().toString());
+
+        }
+        else if (media instanceof Movie)
+        {
+            mediaInfo.setText(media.getTitle() + ", " + ((Movie) media).getDirector() + ", " + media.getReleaseDate().toString());
+        }
+
+        RatingBar ratingBar = new RatingBar();
+        ratingBar.setLayoutX(50);
+        ratingBar.setLayoutY(650);
+
+        Button submit = new Button("Submit");
+        submit.setLayoutX(400);
+        submit.setLayoutY(600);
+        submit.setPrefSize(250,100);
+
+        TextField info = new TextField("Write a review below and select a rating!");
+        info.setLayoutX(50);
+        info.setLayoutY(110);
+        info.setPrefSize(250,25);
+        info.setEditable(false);
+        info.setFocusTraversable(false);
+
+        TextArea commentBox = new TextArea();
+        commentBox.setLayoutX(50);
+        commentBox.setLayoutY(135);
+        commentBox.setPrefSize(600,455);
+        commentBox.setWrapText(true);
+        Runnable performReview = () -> {
+            String comment = commentBox.getText().trim();
+            int rating = ratingBar.getValue();
+
+            if(rating < 0){
+                ratingWindow.setScene(missingRatingScene(media,ratingWindow));
+            }
+            else{
+                currentUser.submitReview(media,rating,comment);
+                ratingWindow.close();
+            }
+
+        };
+        submit.setOnAction(e->performReview.run());
+        ratingRoot.getChildren().addAll(mediaInfo,ratingBar, submit,info,commentBox);
+        return new Scene(ratingRoot, 720,720);
+    }
+
+    private Scene missingRatingScene(Media media,Stage stage) {
+        Label message = new Label("You must provide a rating!");
+        message.setFont(Font.font("System", FontWeight.BOLD, 32));
+        message.setWrapText(true);
+
+        Button okayButton = new Button("Okay");
+        okayButton.setFont(Font.font(18));
+        okayButton.setPrefSize(140, 45);
+        okayButton.setOnAction(e->{stage.setScene(ratingSystem(currentUser,media,stage));});
+
+        VBox layout = new VBox(30, message, okayButton);
+        layout.setAlignment(Pos.CENTER);
+        layout.setStyle("-fx-padding: 40;");
+
+        return new Scene(layout, 720, 720);
+    }
+
+    public class RatingBar extends HBox {
+        private final ToggleGroup group = new ToggleGroup();
+
+        public RatingBar() {
+            super(10);
+
+            for (int i = 0; i <= 5; i++) {
+                ToggleButton btn = new ToggleButton(String.valueOf(i));
+                btn.setToggleGroup(group);
+                btn.setUserData(i);
+                btn.setPrefWidth(40);
+                this.getChildren().add(btn);
+            }
+        }
+
+        public int getValue() {
+            if (group.getSelectedToggle() == null) {
+                return -1;
+            }
+            return (int) group.getSelectedToggle().getUserData();
+        }
     }
 
     private VBox createReviewCard(Review review, Media media, User currentUser, VBox reviewFeedVBox, ScrollPane reviewScrollPane) {
