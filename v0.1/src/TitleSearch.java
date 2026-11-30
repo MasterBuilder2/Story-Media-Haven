@@ -187,7 +187,7 @@ public class TitleSearch extends Application {
 
     }
 
-    private Scene reviewsScene() //Shows the current user's bookmarks
+    private Scene reviewsScene() //Shows the current user's reviews
     {
         Pane reviewsRoot = new Pane();
         Button search_discover = createSquareButton("Search & Discover",0,0);
@@ -476,7 +476,7 @@ public class TitleSearch extends Application {
 
         // 3. Inline Edit View (Rating Dropdown + Text Box)
         ComboBox<Integer> ratingDropdown = new ComboBox<>(); // <-- NEW: Rating selector
-        ratingDropdown.getItems().addAll(1, 2, 3, 4, 5);
+        ratingDropdown.getItems().addAll(0, 1, 2, 3, 4, 5);
         ratingDropdown.setValue(review.getRating());
 
         HBox ratingEditRow = new HBox(8, new Label("Rating:"), ratingDropdown);
