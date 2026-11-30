@@ -81,12 +81,12 @@ public class TitleSearch extends Application {
         Runnable performSearch = () -> {
 
             String query = searchInput.getText().trim();
-            ArrayList<Media> initialResults = Search.getSINGLETON().searchByTitle(query);
+            ArrayList<Media> initialResults = Search.getSINGLETON().searchByTitle(query); // FR1
             String selectedFilter = choiceBox.getValue();
             resultsList.getItems().clear();
             currentResults.clear();
 
-            for (Media m : initialResults) {
+            for (Media m : initialResults) { //FR11 -> Implemented here and not through class methods
                 if(selectedFilter.equals("Book"))
                 {
                     if(m instanceof Book){
