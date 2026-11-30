@@ -124,7 +124,7 @@ public class LoginPanel extends StackPane {
             //security measure by not determining which one is wrong
             showError("Invalid username or password", "Check your details and try again.");
             passwordField.setText("");
-            AccountSession.getSINGLETON().clearSession();      //no account is created if user left mid-account creation
+            AccountSession.getSINGLETON().clearSession();      //no account is created if user left mid-account creation or failed login
             return;
         }
 
@@ -139,9 +139,10 @@ public class LoginPanel extends StackPane {
             //Alternative Flow 3 == publisher status verification fails
             showError("We couldn't verify your publisher account",
                     "Log in again to keep submitting your title.");
+            AccountSession.getSINGLETON().clearSession();
             return;
         }
-
+        AccountSession.getSINGLETON().setCurrentAccount(account);
         //temporary until Main is built,then switches to the submit-media screen
         new Alert(Alert.AlertType.INFORMATION,
                 "Welcome, " + account.getUsername() + ". You are a verified publisher.").showAndWait();
