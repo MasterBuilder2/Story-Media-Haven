@@ -175,8 +175,6 @@ public class TitleSearch extends Application {
 
                 favoritesList.getSelectionModel().clearSelection();
 
-                // Note: You probably don't need favoritesList.setVisible(false) here
-                // since you are switching the entire scene anyway, unless you reuse this list later.
                 primaryStage.setScene(MediaPageScene(selectedMedia));
             }
         });
@@ -346,7 +344,7 @@ public class TitleSearch extends Application {
         return new Scene(mediaRoot, 1440, 800);
     }
 
-    private Scene ratingSystem(User user, Media media, Stage ratingWindow){ //User user, Media media
+    private Scene ratingSystem(User user, Media media, Stage ratingWindow){
         Pane ratingRoot = new Pane();
 
         TextField mediaInfo = new TextField();
@@ -543,6 +541,12 @@ public class TitleSearch extends Application {
                 reviewScrollPane.setManaged(false);
             }
             media.updateRating();
+            // FR12 Part 3 -> Confirmation Message
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Review Deleted");
+            alert.setHeaderText(null); // Removes the big header banner for a cleaner look
+            alert.setContentText("Your review is successfully removed");
+            alert.showAndWait();
         });
 
         card.getChildren().addAll(header, reviewText, ratingEditRow, editArea, editActions);
