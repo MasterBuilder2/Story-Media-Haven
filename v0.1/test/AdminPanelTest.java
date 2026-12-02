@@ -9,6 +9,12 @@ public class AdminPanelTest {
         return new Book(title, new Date(1, 1, 2020), "Test synopsis");
     }
 
+
+    // Builds a simple test review with the given rating
+    private Review makeReview(int rating) {
+        return new Review(rating, "Test review", new Date(1, 1, 2020),new User("reviewer", "reviewer@example.com", "password123"), null);   // adjust to Review's real constructor
+    }
+
     @Test
     void addRequestPutsMediaInQueue() {
         Book book = makeBook("Queue Test Book");
@@ -95,5 +101,64 @@ public class AdminPanelTest {
     @Test
     void singletonReturnsSameInstance() {
         assertSame(AdminPanel.getSingleton(), AdminPanel.getSingleton());
+    }
+
+    @Test
+    void removeMediaRemovesFromCatalog() {
+        Book book = makeBook("Remove Media Test Book");
+        admin.addMedia(book);
+
+        assertTrue(admin.removeMedia(book.getGlobal_ID()));
+        assertFalse(Search.getSINGLETON().getCatelogDatabase().contains(book));
+    }
+
+    @Test
+    void removeUnknownMediaReturnsFalse() {
+        assertFalse(admin.removeMedia(-1));
+    }
+
+    @Test
+    void removeReviewRemovesIt() {
+        Book book = makeBook("Remove Review Test Book");
+        Review review = makeReview(4);
+        book.addReview(review);
+
+        assertTrue(admin.removeReview(book, review));
+        assertFalse(book.getReviewList().contains(review));
+    }
+
+    @Test
+    void removeReviewUpdatesAverage() {
+        Book book = makeBook("Average Update Test Book");
+        Review good = makeReview(4);
+        Review bad = makeReview(2);
+        book.addReview(good);
+        book.addReview(bad);
+
+        admin.removeReview(book, bad);
+
+        assertEquals(4.0f, book.getAverageRating(), 0.001f);
+    }
+
+    @Test
+    void removeLastReviewResetsAverageToZero() {
+        Book book = makeBook("Reset Average Test Book");
+        Review review = makeReview(5);
+        book.addReview(review);
+
+        admin.removeReview(book, review);
+
+        assertEquals(0.0f, book.getAverageRating(), 0.001f);
+    }
+
+    @Test
+    void removeMissingReviewReturnsFalse() {
+        Book book = makeBook("Missing Review Test Book");
+        assertFalse(admin.removeReview(book, makeReview(3)));
+    }
+
+    @Test
+    void removeReviewFromNullMediaReturnsFalse() {
+        assertFalse(admin.removeReview(null, makeReview(3)));
     }
 }

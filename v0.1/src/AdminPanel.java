@@ -30,8 +30,15 @@ public class AdminPanel {
     }
 
     public boolean removeMedia(int mediaID){
-        //once its added to Search == replace with Search.getSINGLETON().removeMedia(mediaID)
-        return false;
+        return Search.getSINGLETON().removeMedia(mediaID);
+    }
+
+    // FR 3.1.12: admin removes a review from a title
+    public boolean removeReview(Media media, Review review) {
+        if (media == null) {
+            return false;
+        }
+        return media.removeReview(review);
     }
 
     public boolean approveRequest(int mediaID){
