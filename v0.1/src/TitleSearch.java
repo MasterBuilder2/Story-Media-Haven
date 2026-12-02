@@ -8,6 +8,7 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.util.ArrayList;
+import javafx.scene.image.Image;
 
 public class TitleSearch extends Application {
     private Stage primaryStage;
@@ -18,10 +19,14 @@ public class TitleSearch extends Application {
     @Override
     public void start(Stage primaryStage) //Search & Discover Screen
     {
+        Image appIcon = new Image(getClass().getResourceAsStream("Logo.png"));
+        primaryStage.getIcons().add(appIcon);
+
         this.primaryStage = primaryStage;
         Pane root = new Pane();
         this.searchScene = new Scene(root, 1440, 800);
-        //Scene SearchScene = new Scene(root, 1440, 800);
+
+        root.setStyle("-fx-background-color: rgb(242, 243, 237);");
 
         //Left-hand main button creation
         Button search_discover = createSquareButton("Search & Discover",0,0);
@@ -143,6 +148,7 @@ public class TitleSearch extends Application {
 
     private Scene favoritesScene(){
         Pane favoritesRoot = new Pane();
+        favoritesRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
 
         Button search_discover = createSquareButton("Search & Discover",0,0);
         Button favorites = createSquareButton("Favorites",0,200);
@@ -188,6 +194,8 @@ public class TitleSearch extends Application {
     private Scene reviewsScene() //Shows the current user's reviews
     {
         Pane reviewsRoot = new Pane();
+        reviewsRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
+
         Button search_discover = createSquareButton("Search & Discover",0,0);
         Button favorites = createSquareButton("Favorites",0,200);
         Button reviews = createSquareButton("My Reviews", 0,400);
@@ -202,6 +210,11 @@ public class TitleSearch extends Application {
         reviewScrollPane.setLayoutX(200);
         reviewScrollPane.setLayoutY(0);
         reviewScrollPane.setPrefSize(1140, 800);
+
+        reviewScrollPane.setStyle(
+                "-fx-background: rgb(242, 243, 237);" +
+                        "-fx-background-color: rgb(242, 243, 237);"
+        );
 
         // Populate reviews
         if (currentUser.getReviews().isEmpty()) {
@@ -220,6 +233,8 @@ public class TitleSearch extends Application {
 
     private Scene MediaPageScene(Media media) {
         Pane mediaRoot = new Pane();
+        mediaRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
+
         //Left-hand main button creation
         Button search_discover = createSquareButton("Search & Discover",0,0);
         Button favorites = createSquareButton("Favorites",0,200);
@@ -309,7 +324,12 @@ public class TitleSearch extends Application {
         reviewScrollPane.setFitToWidth(true);
         reviewScrollPane.setLayoutX(600);
         reviewScrollPane.setLayoutY(150);
-        reviewScrollPane.setPrefSize(640, 250);
+        reviewScrollPane.setPrefSize(640, 550);
+
+        reviewScrollPane.setStyle(
+                "-fx-background: rgb(242, 243, 237);" +
+                        "-fx-background-color: rgb(242, 243, 237);"
+        );
 
         // Populate reviews
         if (media.getReviewList().isEmpty()) {
@@ -346,6 +366,7 @@ public class TitleSearch extends Application {
 
     private Scene ratingSystem(User user, Media media, Stage ratingWindow){
         Pane ratingRoot = new Pane();
+        ratingRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
 
         TextField mediaInfo = new TextField();
         mediaInfo.setEditable(false);
@@ -408,6 +429,7 @@ public class TitleSearch extends Application {
     private Scene missingRatingScene(Media media,Stage stage) {
         Label message = new Label("You must provide a rating!");
         message.setFont(Font.font("System", FontWeight.BOLD, 32));
+        message.setStyle("-fx-background-color: rgb(242, 243, 237);");
         message.setWrapText(true);
 
         Button okayButton = new Button("Okay");
@@ -418,6 +440,7 @@ public class TitleSearch extends Application {
         VBox layout = new VBox(30, message, okayButton);
         layout.setAlignment(Pos.CENTER);
         layout.setStyle("-fx-padding: 40;");
+        layout.setStyle("-fx-background-color: rgb(242, 243, 237);");
 
         return new Scene(layout, 720, 720);
     }
@@ -447,7 +470,14 @@ public class TitleSearch extends Application {
 
     private VBox createReviewCard(Review review, Media media, User currentUser, VBox reviewFeedVBox, ScrollPane reviewScrollPane) {
         VBox card = new VBox(8);
-        card.setStyle("-fx-background-color: #f4f4f4; -fx-padding: 12; -fx-background-radius: 6;");
+        card.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-border-color: rgba(35, 48, 68, 0.25);" +  // Subtle dark navy border
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 6;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 12;"
+        );
 
         // 1. Header with Author, Rating, Edit, and Delete Buttons
         Label authorLabel = new Label(review.getOwner().getUsername() + " • " + review.getRating() + "/5");
@@ -577,6 +607,14 @@ public class TitleSearch extends Application {
         // Set exact top-left corner coordinates
         btn.setLayoutX(x);
         btn.setLayoutY(y);
+
+        btn.setStyle(
+                "-fx-background-color: rgb(35, 48, 68);" +
+                        "-fx-text-fill: rgb(242, 243, 237);" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-padding: 8 16 8 16;" +
+                        "-fx-background-radius: 5;"
+        );
 
         return btn;
     }
