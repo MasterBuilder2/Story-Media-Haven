@@ -135,6 +135,14 @@ public class LoginPanel extends StackPane {
             return;
         }
 
+        if(account instanceof Admin){
+            // temporary until Main is built then switches to the reader's screen (no screen switching implemented yet)
+            AccountSession.getSINGLETON().setCurrentAccount(account);
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Welcome, " + account.getUsername() + ". You are logged in as an administrator.").showAndWait();
+            return;
+
+        }
         if (!AuthenticationSystem.getSingleton().isVerifiedPublisher(account)) {
             //Alternative Flow 3 == publisher status verification fails
             showError("We couldn't verify your publisher account",
@@ -159,6 +167,18 @@ public class LoginPanel extends StackPane {
     public static class TestLauncher extends Application {
         @Override
         public void start(Stage stage) {
+            //temporary test accounts until Main is built (fake data only)
+            AuthenticationSystem auth = AuthenticationSystem.getSingleton();
+
+            auth.signUp(new Admin("admin", "admin@example.com", "password123"));
+
+            Publisher publisher = new Publisher("publisher", "publisher@example.com", "password123", "Demo Press");
+            publisher.setVerificationStatus(true);
+            auth.signUp(publisher);
+
+            auth.signUp(new Publisher("newpublisher", "newpublisher@example.com", "password123", "New Press"));
+
+            auth.signUp(new User("reader", "reader@example.com", "password123"));
             stage.setTitle("Story Media Haven");
             stage.setScene(new Scene(new LoginPanel(), 1000, 700));
             stage.show();
