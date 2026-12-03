@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 class AuthenticationTest {
     private final AuthenticationSystem auth = AuthenticationSystem.getSingleton();
 
+
     @Test
     void signUpAcceptsNewUsername() {   //FR 3.1.5 regular sign up
         boolean result = auth.signUp(new User("new_reader", "new@example.com", "pass1234"));
@@ -106,6 +107,51 @@ class AuthenticationTest {
     @Test
     void getSingletonAlwaysReturnsSameInstance() {
         assertSame(AuthenticationSystem.getSingleton(), AuthenticationSystem.getSingleton());
+    }
+
+    @Test
+    void validSignUpDetailsHaveNoErrors() {
+        assertTrue(auth.validateSignUp("newreader", "newreader@example.com", "password123").isEmpty());
+    }
+
+    @Test
+    void emptyUsernameIsRejected() {
+        assertTrue(auth.validateSignUp("  ", "user@example.com", "password123")
+                .contains(AuthenticationSystem.USERNAME_REQUIRED));
+    }
+
+    @Test
+    void badEmailIsRejected() {
+        assertTrue(auth.validateSignUp("emailtest", "notanemail", "password123")
+                .contains(AuthenticationSystem.INVALID_EMAIL));
+    }
+
+    @Test
+    void emptyPasswordIsRejected() {
+        assertTrue(auth.validateSignUp("passtest", "passtest@example.com", "")
+                .contains(AuthenticationSystem.PASSWORD_REQUIRED));
+    }
+
+    @Test
+    void passwordOf72CharactersIsAccepted() {
+        assertTrue(auth.validateSignUp("longpass", "longpass@example.com", "a".repeat(72)).isEmpty());
+    }
+
+    @Test
+    void passwordOf73CharactersIsRejected() {
+        assertTrue(auth.validateSignUp("toolong", "toolong@example.com", "a".repeat(73))
+                .contains(AuthenticationSystem.PASSWORD_TOO_LONG));
+    }
+
+    @Test
+    void nonEnglishPasswordCharactersAreRejected() {
+        assertTrue(auth.validateSignUp("accenttest", "accent@example.com", "café123")
+                .contains(AuthenticationSystem.PASSWORD_CHARACTERS));
+    }
+
+    @Test
+    void twoBadFieldsGiveTwoErrors() {
+        assertEquals(2, auth.validateSignUp("", "notanemail", "password123").size());
     }
 
 }
