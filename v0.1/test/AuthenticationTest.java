@@ -85,6 +85,24 @@ class AuthenticationTest {
         assertFalse(auth.isVerifiedPublisher(reader));
     }
 
+    //new tests for admin class
+    @Test
+    void adminCanSignUpAndLogIn() {
+        Admin admin = new Admin("testadmin1", "testadmin1@example.com", "password123");
+
+        assertTrue(auth.signUp(admin));
+        Account result = auth.login("testadmin1", "password123");
+
+        assertSame(admin, result);
+        assertTrue(result instanceof Admin);
+    }
+
+    @Test
+    void adminIsNotVerifiedPublisher() {
+        Admin admin = new Admin("testadmin2", "testadmin2@example.com", "password123");
+        assertFalse(auth.isVerifiedPublisher(admin));
+    }
+
     @Test
     void getSingletonAlwaysReturnsSameInstance() {
         assertSame(AuthenticationSystem.getSingleton(), AuthenticationSystem.getSingleton());
