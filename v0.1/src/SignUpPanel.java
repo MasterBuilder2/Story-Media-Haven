@@ -64,6 +64,9 @@ public class SignUpPanel extends StackPane {
         createButton.setOnAction(e -> handleSignUp());
         passwordField.setOnAction(e -> handleSignUp());   // Enter in the password box also submits
 
+        Hyperlink loginLink = new Hyperlink("Already have an account? Log in");
+        loginLink.setOnAction(e -> Main.showLogin());
+
         form.getChildren().addAll(
                 heading, spacer(4), subheading, spacer(20),
                 new HBox(readerToggle, publisherToggle), spacer(16),
@@ -72,7 +75,7 @@ public class SignUpPanel extends StackPane {
                 fieldLabel("Email"), emailField, spacer(12),
                 fieldLabel("Password"), passwordField, spacer(12),
                 companyLabel, companyField, spacer(20),
-                createButton);
+                createButton,loginLink);
 
         getChildren().add(form);
     }
@@ -212,7 +215,7 @@ public class SignUpPanel extends StackPane {
     }
 
     //temporary until Main is built: opens this screen on its own
-    public static void main(String[] args) {
+   /* public static void main(String[] args) {
         Application.launch(TestLauncher.class, args);
     }
 
@@ -226,6 +229,6 @@ public class SignUpPanel extends StackPane {
             stage.setScene(new Scene(new SignUpPanel(), 600, 760));
             stage.show();
         }
-    }
+    }*/
 
 }

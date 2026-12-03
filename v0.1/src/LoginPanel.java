@@ -14,6 +14,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
+import javafx.scene.control.Hyperlink;
 
 
 public class LoginPanel extends StackPane {
@@ -47,10 +48,14 @@ public class LoginPanel extends StackPane {
 
         loginButton.setStyle("-fx-background-color: " + NAVY + "; -fx-text-fill: white;");
 
+        Hyperlink signUpLink = new Hyperlink("Don't have an account? Create one");
+        signUpLink.setOnAction(e -> Main.showSignUp());
+
         form.getChildren().addAll(
                 title, spacer(16),
                 buildErrorBox(), new Label("Username"), usernameField, spacer(12),
-                new Label("Password"), passwordField, spacer(16), loginButton);
+                new Label("Password"), passwordField, spacer(16), loginButton,signUpLink);
+
 
         // Gap below the error box only while it's shown, so there's no empty space when it's hidden
         VBox.setMargin(errorBox, new Insets(0, 0, 16, 0));
@@ -129,17 +134,14 @@ public class LoginPanel extends StackPane {
         }
 
         if (account instanceof User user) {
-            // temporary until Main is built then switches to the reader's screen (no screen switching implemented yet)
             AccountSession.getSINGLETON().setCurrentAccount(user);
-            new Alert(Alert.AlertType.INFORMATION, "Welcome, " + account.getUsername() + ".").showAndWait();
+            Main.showHome(account);
             return;
         }
 
         if(account instanceof Admin){
-            // temporary until Main is built then switches to the reader's screen (no screen switching implemented yet)
             AccountSession.getSINGLETON().setCurrentAccount(account);
-            new Alert(Alert.AlertType.INFORMATION,
-                    "Welcome, " + account.getUsername() + ". You are logged in as an administrator.").showAndWait();
+            Main.showHome(account);
             return;
 
         }
@@ -151,20 +153,18 @@ public class LoginPanel extends StackPane {
             return;
         }
         AccountSession.getSINGLETON().setCurrentAccount(account);
-        //temporary until Main is built,then switches to the submit-media screen
-        new Alert(Alert.AlertType.INFORMATION,
-                "Welcome, " + account.getUsername() + ". You are a verified publisher.").showAndWait();
+        Main.showHome(account);
     }
 
 
 
     //temporary main for testing until we do the actual Main
-    public static void main(String[] args) {
-        Application.launch(TestLauncher.class, args);
-    }
+    //public static void main(String[] args) {
+      //  Application.launch(TestLauncher.class, args);
+   // }
 
     // JavaFX needs an Application class to open a window; this one only exists for testing
-    public static class TestLauncher extends Application {
+    /*public static class TestLauncher extends Application {
         @Override
         public void start(Stage stage) {
             //temporary test accounts until Main is built (fake data only)
@@ -183,6 +183,6 @@ public class LoginPanel extends StackPane {
             stage.setScene(new Scene(new LoginPanel(), 1000, 700));
             stage.show();
         }
-    }
+    }*/
 }
 
