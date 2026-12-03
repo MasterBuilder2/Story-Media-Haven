@@ -1,3 +1,5 @@
+import java.util.Objects; //For testing getReviews and submitReview in User Class
+
 public class Review {
     private int rating;
     private String comment;
@@ -38,4 +40,22 @@ public class Review {
     public String toString(){
         return "Rating: " + getRating() + "\nComment: " + getComment() + "\nReview Date: " + getReviewDate().toString();
     }
+
+    //For testing getReviews and submitReview in User Class
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Review review = (Review) o;
+        return rating == review.rating &&
+                Objects.equals(comment, review.comment) &&
+                Objects.equals(owner, review.owner) &&
+                Objects.equals(media, review.media);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(rating, comment, owner, media);
+    }
+
 }
