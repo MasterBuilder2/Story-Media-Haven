@@ -205,7 +205,7 @@ public class SubmitMediaPanel extends StackPane {
     }
 
     //temporary until Main is built: opens this screen with a fake verified publisher logged in
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         Application.launch(TestLauncher.class, args);
     }
 
@@ -220,6 +220,6 @@ public class SubmitMediaPanel extends StackPane {
             stage.setScene(new Scene(new SubmitMediaPanel(), 600, 800));
             stage.show();
         }
-    }
+    }*/
 
 }
