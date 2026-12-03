@@ -3,8 +3,12 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.util.ArrayList;
+import javafx.scene.image.Image;
 
 public class TitleSearch extends Application {
     private Stage primaryStage;
@@ -13,12 +17,16 @@ public class TitleSearch extends Application {
     public User currentUser = AccountSession.getSINGLETON().getAsUser();
 
     @Override
-    public void start(Stage primaryStage)
+    public void start(Stage primaryStage) //Search & Discover Screen
     {
+        Image appIcon = new Image(getClass().getResourceAsStream("Logo.png"));
+        primaryStage.getIcons().add(appIcon);
+
         this.primaryStage = primaryStage;
         Pane root = new Pane();
         this.searchScene = new Scene(root, 1440, 800);
-        //Scene SearchScene = new Scene(root, 1440, 800);
+
+        root.setStyle("-fx-background-color: rgb(242, 243, 237);");
 
         //Left-hand main button creation
         Button search_discover = createSquareButton("Search & Discover",0,0);
@@ -78,12 +86,12 @@ public class TitleSearch extends Application {
         Runnable performSearch = () -> {
 
             String query = searchInput.getText().trim();
-            ArrayList<Media> initialResults = Search.getSINGLETON().searchByTitle(query);
+            ArrayList<Media> initialResults = Search.getSINGLETON().searchByTitle(query); // FR1
             String selectedFilter = choiceBox.getValue();
             resultsList.getItems().clear();
             currentResults.clear();
 
-            for (Media m : initialResults) {
+            for (Media m : initialResults) { //FR11 -> Implemented here and not through class methods
                 if(selectedFilter.equals("Book"))
                 {
                     if(m instanceof Book){
@@ -140,6 +148,7 @@ public class TitleSearch extends Application {
 
     private Scene favoritesScene(){
         Pane favoritesRoot = new Pane();
+        favoritesRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
 
         Button search_discover = createSquareButton("Search & Discover",0,0);
         Button favorites = createSquareButton("Favorites",0,200);
@@ -172,8 +181,6 @@ public class TitleSearch extends Application {
 
                 favoritesList.getSelectionModel().clearSelection();
 
-                // Note: You probably don't need favoritesList.setVisible(false) here
-                // since you are switching the entire scene anyway, unless you reuse this list later.
                 primaryStage.setScene(MediaPageScene(selectedMedia));
             }
         });
@@ -184,9 +191,11 @@ public class TitleSearch extends Application {
 
     }
 
-    private Scene reviewsScene()
+    private Scene reviewsScene() //Shows the current user's reviews
     {
         Pane reviewsRoot = new Pane();
+        reviewsRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
+
         Button search_discover = createSquareButton("Search & Discover",0,0);
         Button favorites = createSquareButton("Favorites",0,200);
         Button reviews = createSquareButton("My Reviews", 0,400);
@@ -201,6 +210,11 @@ public class TitleSearch extends Application {
         reviewScrollPane.setLayoutX(200);
         reviewScrollPane.setLayoutY(0);
         reviewScrollPane.setPrefSize(1140, 800);
+
+        reviewScrollPane.setStyle(
+                "-fx-background: rgb(242, 243, 237);" +
+                        "-fx-background-color: rgb(242, 243, 237);"
+        );
 
         // Populate reviews
         if (currentUser.getReviews().isEmpty()) {
@@ -219,6 +233,8 @@ public class TitleSearch extends Application {
 
     private Scene MediaPageScene(Media media) {
         Pane mediaRoot = new Pane();
+        mediaRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
+
         //Left-hand main button creation
         Button search_discover = createSquareButton("Search & Discover",0,0);
         Button favorites = createSquareButton("Favorites",0,200);
@@ -287,12 +303,33 @@ public class TitleSearch extends Application {
             addInfo.setText("Runtime Minutes: " + ((Movie) media).getRuntimeMinutes() + "\n");
         }
 
+        Button rateMedia = new Button("Review");
+        rateMedia.setLayoutX(300);
+        rateMedia.setLayoutY(600);
+        rateMedia.setPrefSize(300,100);
+
+        rateMedia.setOnAction(e->{
+            // Media Rating System popup
+            Stage ratingWindow = new Stage();
+            ratingWindow.initOwner(primaryStage);
+            ratingWindow.initModality(Modality.APPLICATION_MODAL);
+            ratingWindow.setTitle("Media Rating System");
+            ratingWindow.setScene(ratingSystem(currentUser,media,ratingWindow));
+            ratingWindow.showAndWait();
+            primaryStage.setScene(MediaPageScene(media)); //shows media page with updated reviews
+        });
+
         VBox reviewFeedVBox = new VBox(10);
         ScrollPane reviewScrollPane = new ScrollPane(reviewFeedVBox);
         reviewScrollPane.setFitToWidth(true);
         reviewScrollPane.setLayoutX(600);
         reviewScrollPane.setLayoutY(150);
-        reviewScrollPane.setPrefSize(640, 250);
+        reviewScrollPane.setPrefSize(640, 550);
+
+        reviewScrollPane.setStyle(
+                "-fx-background: rgb(242, 243, 237);" +
+                        "-fx-background-color: rgb(242, 243, 237);"
+        );
 
         // Populate reviews
         if (media.getReviewList().isEmpty()) {
@@ -313,7 +350,7 @@ public class TitleSearch extends Application {
         averageRating.setText("Average rating: " + media.getAverageRating());
 
         mediaRoot.getChildren().addAll(search_discover, favorites, reviews, account,mediaInfo,Synopsis,addInfo,reviewScrollPane,averageRating,
-                addBookmark);
+                addBookmark, rateMedia);
 
 
 
@@ -327,9 +364,120 @@ public class TitleSearch extends Application {
         return new Scene(mediaRoot, 1440, 800);
     }
 
+    private Scene ratingSystem(User user, Media media, Stage ratingWindow){
+        Pane ratingRoot = new Pane();
+        ratingRoot.setStyle("-fx-background-color: rgb(242, 243, 237);");
+
+        TextField mediaInfo = new TextField();
+        mediaInfo.setEditable(false);
+        mediaInfo.setFocusTraversable(false);
+
+        mediaInfo.setLayoutX(50);
+        mediaInfo.setLayoutY(50);
+        mediaInfo.setPrefSize(600,50);
+
+
+        if(media instanceof Book)
+        {
+            mediaInfo.setText(media.getTitle() + ", " + ((Book) media).getAuthor() + ", " + media.getReleaseDate().toString());
+
+        }
+        else if (media instanceof Movie)
+        {
+            mediaInfo.setText(media.getTitle() + ", " + ((Movie) media).getDirector() + ", " + media.getReleaseDate().toString());
+        }
+
+        RatingBar ratingBar = new RatingBar();
+        ratingBar.setLayoutX(50);
+        ratingBar.setLayoutY(650);
+
+        Button submit = new Button("Submit");
+        submit.setLayoutX(400);
+        submit.setLayoutY(600);
+        submit.setPrefSize(250,100);
+
+        TextField info = new TextField("Write a review below and select a rating!");
+        info.setLayoutX(50);
+        info.setLayoutY(110);
+        info.setPrefSize(250,25);
+        info.setEditable(false);
+        info.setFocusTraversable(false);
+
+        TextArea commentBox = new TextArea();
+        commentBox.setLayoutX(50);
+        commentBox.setLayoutY(135);
+        commentBox.setPrefSize(600,455);
+        commentBox.setWrapText(true);
+        Runnable performReview = () -> {
+            String comment = commentBox.getText().trim();
+            int rating = ratingBar.getValue();
+
+            if(rating < 0){
+                ratingWindow.setScene(missingRatingScene(media,ratingWindow));
+            }
+            else{
+                currentUser.submitReview(media,rating,comment);
+                ratingWindow.close();
+            }
+
+        };
+        submit.setOnAction(e->performReview.run());
+        ratingRoot.getChildren().addAll(mediaInfo,ratingBar, submit,info,commentBox);
+        return new Scene(ratingRoot, 720,720);
+    }
+
+    private Scene missingRatingScene(Media media,Stage stage) {
+        Label message = new Label("You must provide a rating!");
+        message.setFont(Font.font("System", FontWeight.BOLD, 32));
+        message.setStyle("-fx-background-color: rgb(242, 243, 237);");
+        message.setWrapText(true);
+
+        Button okayButton = new Button("Okay");
+        okayButton.setFont(Font.font(18));
+        okayButton.setPrefSize(140, 45);
+        okayButton.setOnAction(e->{stage.setScene(ratingSystem(currentUser,media,stage));});
+
+        VBox layout = new VBox(30, message, okayButton);
+        layout.setAlignment(Pos.CENTER);
+        layout.setStyle("-fx-padding: 40;");
+        layout.setStyle("-fx-background-color: rgb(242, 243, 237);");
+
+        return new Scene(layout, 720, 720);
+    }
+
+    public class RatingBar extends HBox {
+        private final ToggleGroup group = new ToggleGroup();
+
+        public RatingBar() {
+            super(10);
+
+            for (int i = 0; i <= 5; i++) {
+                ToggleButton btn = new ToggleButton(String.valueOf(i));
+                btn.setToggleGroup(group);
+                btn.setUserData(i);
+                btn.setPrefWidth(40);
+                this.getChildren().add(btn);
+            }
+        }
+
+        public int getValue() {
+            if (group.getSelectedToggle() == null) {
+                return -1;
+            }
+            return (int) group.getSelectedToggle().getUserData();
+        }
+    }
+
     private VBox createReviewCard(Review review, Media media, User currentUser, VBox reviewFeedVBox, ScrollPane reviewScrollPane) {
         VBox card = new VBox(8);
-        card.setStyle("-fx-background-color: #f4f4f4; -fx-padding: 12; -fx-background-radius: 6;");
+        card.setStyle(
+                "-fx-background-color: white;" +
+                        "-fx-border-color: rgba(35, 48, 68, 0.25);" +  // Subtle dark navy border
+                        "-fx-border-width: 1;" +
+                        "-fx-border-radius: 6;" +
+                        "-fx-background-radius: 6;" +
+                        "-fx-padding: 12;"
+        );
 
         // 1. Header with Author, Rating, Edit, and Delete Buttons
         Label authorLabel = new Label(review.getOwner().getUsername() + " • " + review.getRating() + "/5");
@@ -356,7 +504,7 @@ public class TitleSearch extends Application {
 
         // 3. Inline Edit View (Rating Dropdown + Text Box)
         ComboBox<Integer> ratingDropdown = new ComboBox<>(); // <-- NEW: Rating selector
-        ratingDropdown.getItems().addAll(1, 2, 3, 4, 5);
+        ratingDropdown.getItems().addAll(0, 1, 2, 3, 4, 5);
         ratingDropdown.setValue(review.getRating());
 
         HBox ratingEditRow = new HBox(8, new Label("Rating:"), ratingDropdown);
@@ -423,6 +571,12 @@ public class TitleSearch extends Application {
                 reviewScrollPane.setManaged(false);
             }
             media.updateRating();
+            // FR12 Part 3 -> Confirmation Message
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Review Deleted");
+            alert.setHeaderText(null); // Removes the big header banner for a cleaner look
+            alert.setContentText("Your review is successfully removed");
+            alert.showAndWait();
         });
 
         card.getChildren().addAll(header, reviewText, ratingEditRow, editArea, editActions);
@@ -453,6 +607,14 @@ public class TitleSearch extends Application {
         // Set exact top-left corner coordinates
         btn.setLayoutX(x);
         btn.setLayoutY(y);
+
+        btn.setStyle(
+                "-fx-background-color: rgb(35, 48, 68);" +
+                        "-fx-text-fill: rgb(242, 243, 237);" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-padding: 8 16 8 16;" +
+                        "-fx-background-radius: 5;"
+        );
 
         return btn;
     }
