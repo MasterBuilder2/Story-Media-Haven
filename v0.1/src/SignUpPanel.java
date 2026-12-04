@@ -214,21 +214,5 @@ public class SignUpPanel extends StackPane {
         return region;
     }
 
-    //temporary until Main is built: opens this screen on its own
-   /* public static void main(String[] args) {
-        Application.launch(TestLauncher.class, args);
-    }
-
-    public static class TestLauncher extends Application {
-        @Override
-        public void start(Stage stage) {
-            // an existing account, so the "username taken" message can be tested
-            AuthenticationSystem.getSingleton().signUp(new User("reader", "reader@example.com", "password123"));
-
-            stage.setTitle("Story Media Haven - Sign up");
-            stage.setScene(new Scene(new SignUpPanel(), 600, 760));
-            stage.show();
-        }
-    }*/
 
 }
