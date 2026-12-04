@@ -390,7 +390,7 @@ public class AdminView extends StackPane{
     }
 
     //temporary until Main is built: opens this screen with a fake admin and sample data
-    public static void main(String[] args) {
+   /* public static void main(String[] args) {
         Application.launch(TestLauncher.class, args);
     }
 
@@ -422,5 +422,5 @@ public class AdminView extends StackPane{
             stage.setScene(new Scene(new AdminView(), 900, 800));
             stage.show();
         }
-    }
+    }*/
 }
