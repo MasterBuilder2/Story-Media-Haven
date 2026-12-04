@@ -619,36 +619,6 @@ public class TitleSearch extends Application {
         return btn;
     }
 
-    public static void main(String[] args)
-    {
-        User u1 = new User("Username1","username@gmail.com","password");
-        //Creating Media
-        Book b1 = new Book("Siddhartha",new Date(1,10,1922),
-                "Hermann Hesse's philosophical novel Siddhartha tells the story of a young man" +
-                        "in ancient India who abandons both asceticism and material wealth on a lifelong," +
-                        "personal quest to find true spiritual enlightenment and self-realization.",
-                "Hermann Hesse", "978-0-553-20884-9", 152);
-        Book b2 = new Book("Siddhartha (Modern Edition)",new Date(17,10,2022),
-                "Hermann Hesse's philosophical novel Siddhartha tells the story of a young man" +
-                        "in ancient India who abandons both asceticism and material wealth on a lifelong," +
-                        "personal quest to find true spiritual enlightenment and self-realization.",
-                "Hermann Hesse", "978-0-553-20884-10", 155);
-        Movie m1 = new Movie("Marvel's The Avengers",new Date(4,5,2012),"American Superhero film based on," +
-                "the Marvel Comics superhero team the Avengers.","Joss Whedon",143);
 
-        //m1.addReview(new Review(4,"Nice",new Date(),currentUser));
-        //m1.addReview(new Review(5,"Nice",new Date(),currentUser));
-        AccountSession.getSINGLETON().setCurrentAccount(u1);
-
-        u1.submitReview(m1,3, "Not really my kind of story");
-
-        Search.getSINGLETON().addMedia(b1);
-        Search.getSINGLETON().addMedia(b2);
-        Search.getSINGLETON().addMedia(m1);
-
-
-
-        Application.launch(args);
-    }
 }
 

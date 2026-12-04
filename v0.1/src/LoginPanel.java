@@ -158,31 +158,6 @@ public class LoginPanel extends StackPane {
 
 
 
-    //temporary main for testing until we do the actual Main
-    //public static void main(String[] args) {
-      //  Application.launch(TestLauncher.class, args);
-   // }
 
-    // JavaFX needs an Application class to open a window; this one only exists for testing
-    /*public static class TestLauncher extends Application {
-        @Override
-        public void start(Stage stage) {
-            //temporary test accounts until Main is built (fake data only)
-            AuthenticationSystem auth = AuthenticationSystem.getSingleton();
-
-            auth.signUp(new Admin("admin", "admin@example.com", "password123"));
-
-            Publisher publisher = new Publisher("publisher", "publisher@example.com", "password123", "Demo Press");
-            publisher.setVerificationStatus(true);
-            auth.signUp(publisher);
-
-            auth.signUp(new Publisher("newpublisher", "newpublisher@example.com", "password123", "New Press"));
-
-            auth.signUp(new User("reader", "reader@example.com", "password123"));
-            stage.setTitle("Story Media Haven");
-            stage.setScene(new Scene(new LoginPanel(), 1000, 700));
-            stage.show();
-        }
-    }*/
 }
 

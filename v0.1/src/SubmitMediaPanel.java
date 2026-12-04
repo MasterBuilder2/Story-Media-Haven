@@ -204,22 +204,6 @@ public class SubmitMediaPanel extends StackPane {
         return region;
     }
 
-    //temporary until Main is built: opens this screen with a fake verified publisher logged in
-    /*public static void main(String[] args) {
-        Application.launch(TestLauncher.class, args);
-    }
 
-    public static class TestLauncher extends Application {
-        @Override
-        public void start(Stage stage) {
-            Publisher testPublisher = new Publisher("demo_publisher", "demo@example.com", "password123", "Demo Press");
-            testPublisher.setVerificationStatus(true);
-            AccountSession.getSINGLETON().setCurrentAccount(testPublisher);
-
-            stage.setTitle("Story Media Haven - Submit a title");
-            stage.setScene(new Scene(new SubmitMediaPanel(), 600, 800));
-            stage.show();
-        }
-    }*/
 
 }

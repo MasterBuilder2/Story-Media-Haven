@@ -77,21 +77,5 @@ public class Console {
     }
 
 
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        Publisher verified = new Publisher("northlight", "rights@northlight.com", "pass1234", "Northlight Press");
-        verified.setVerificationStatus(true);
-        AuthenticationSystem.getSingleton().signUp(verified);
-
-        User reader = new User("reader1", "reader@mail.com", "pass1234");
-        AuthenticationSystem.getSingleton().signUp(reader);
-
-        signUp(input);   // create an unverified publisher
-        login(input);    // wrong password
-        login(input);    // reader1 / pass1234
-        login(input);    // northlight / pass1234
-        login(input);    // the publisher you just signed up
-    }
-
 
 }
