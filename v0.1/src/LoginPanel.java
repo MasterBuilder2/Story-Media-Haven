@@ -14,6 +14,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
+import javafx.scene.control.Hyperlink;
 
 
 public class LoginPanel extends StackPane {
@@ -47,10 +48,14 @@ public class LoginPanel extends StackPane {
 
         loginButton.setStyle("-fx-background-color: " + NAVY + "; -fx-text-fill: white;");
 
+        Hyperlink signUpLink = new Hyperlink("Don't have an account? Create one");
+        signUpLink.setOnAction(e -> Main.showSignUp());
+
         form.getChildren().addAll(
                 title, spacer(16),
                 buildErrorBox(), new Label("Username"), usernameField, spacer(12),
-                new Label("Password"), passwordField, spacer(16), loginButton);
+                new Label("Password"), passwordField, spacer(16), loginButton,signUpLink);
+
 
         // Gap below the error box only while it's shown, so there's no empty space when it's hidden
         VBox.setMargin(errorBox, new Insets(0, 0, 16, 0));
@@ -124,44 +129,60 @@ public class LoginPanel extends StackPane {
             //security measure by not determining which one is wrong
             showError("Invalid username or password", "Check your details and try again.");
             passwordField.setText("");
-            UserSession.getSINGLETON().clearSession();      //no account is created if user left mid-account creation
+            AccountSession.getSINGLETON().clearSession();      //no account is created if user left mid-account creation or failed login
             return;
         }
 
         if (account instanceof User user) {
-            // temporary until Main is built then switches to the reader's screen (no screen switching implemented yet)
-            UserSession.getSINGLETON().setCurrentUser(user);
-            new Alert(Alert.AlertType.INFORMATION, "Welcome, " + account.getUsername() + ".").showAndWait();
+            AccountSession.getSINGLETON().setCurrentAccount(user);
+            Main.showHome(account);
             return;
         }
 
+        if(account instanceof Admin){
+            AccountSession.getSINGLETON().setCurrentAccount(account);
+            Main.showHome(account);
+            return;
+
+        }
         if (!AuthenticationSystem.getSingleton().isVerifiedPublisher(account)) {
             //Alternative Flow 3 == publisher status verification fails
             showError("We couldn't verify your publisher account",
                     "Log in again to keep submitting your title.");
+            AccountSession.getSINGLETON().clearSession();
             return;
         }
-
-        //temporary until Main is built,then switches to the submit-media screen
-        new Alert(Alert.AlertType.INFORMATION,
-                "Welcome, " + account.getUsername() + ". You are a verified publisher.").showAndWait();
+        AccountSession.getSINGLETON().setCurrentAccount(account);
+        Main.showHome(account);
     }
 
 
 
     //temporary main for testing until we do the actual Main
-    public static void main(String[] args) {
-        Application.launch(TestLauncher.class, args);
-    }
+    //public static void main(String[] args) {
+      //  Application.launch(TestLauncher.class, args);
+   // }
 
     // JavaFX needs an Application class to open a window; this one only exists for testing
-    public static class TestLauncher extends Application {
+    /*public static class TestLauncher extends Application {
         @Override
         public void start(Stage stage) {
+            //temporary test accounts until Main is built (fake data only)
+            AuthenticationSystem auth = AuthenticationSystem.getSingleton();
+
+            auth.signUp(new Admin("admin", "admin@example.com", "password123"));
+
+            Publisher publisher = new Publisher("publisher", "publisher@example.com", "password123", "Demo Press");
+            publisher.setVerificationStatus(true);
+            auth.signUp(publisher);
+
+            auth.signUp(new Publisher("newpublisher", "newpublisher@example.com", "password123", "New Press"));
+
+            auth.signUp(new User("reader", "reader@example.com", "password123"));
             stage.setTitle("Story Media Haven");
             stage.setScene(new Scene(new LoginPanel(), 1000, 700));
             stage.show();
         }
-    }
+    }*/
 }
 

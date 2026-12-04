@@ -1,4 +1,5 @@
-
+import java.util.*;
+import java.util.ArrayList;
 public class Publisher extends Account {
     private String companyName;
     private boolean verificationStatus;
@@ -9,8 +10,10 @@ public class Publisher extends Account {
         this.verificationStatus = false;      //publisher hasn't been verified yet
     }
 
-    public void submitMediaRequest(String title,String creator,Date releaseDate,String synopsis){
-        SubmissionPortal.getSingleton().submitRequest(this, title, creator, releaseDate, synopsis);
+
+    public ArrayList<String> submitMediaRequest(boolean isBook, String title, String creator,
+                                                String year, String synopsis) {
+        return SubmissionPortal.getSingleton().submitRequest(this, isBook, title, creator, year, synopsis);
     }
 
     public boolean isVerified(){

@@ -15,6 +15,22 @@ public class Search {
         catelogDatabase.add(m);
     }
 
+    // FR 3.1.8: removes a title from the catalog by its ID
+    public boolean removeMedia(int mediaId) {
+        Media found = null;
+        for (Media media : catelogDatabase) {
+            if (media.getGlobal_ID() == mediaId) {
+                found = media;
+                break;
+            }
+        }
+        if (found == null) {
+            return false;   // no title with this ID in the catalog
+        }
+        catelogDatabase.remove(found);
+        return true;
+    }
+
     public ArrayList<Media> getCatelogDatabase() {
         return catelogDatabase;
     }

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 class AuthenticationTest {
     private final AuthenticationSystem auth = AuthenticationSystem.getSingleton();
 
+
     @Test
     void signUpAcceptsNewUsername() {   //FR 3.1.5 regular sign up
         boolean result = auth.signUp(new User("new_reader", "new@example.com", "pass1234"));
@@ -85,9 +86,72 @@ class AuthenticationTest {
         assertFalse(auth.isVerifiedPublisher(reader));
     }
 
+    //new tests for admin class
+    @Test
+    void adminCanSignUpAndLogIn() {
+        Admin admin = new Admin("testadmin1", "testadmin1@example.com", "password123");
+
+        assertTrue(auth.signUp(admin));
+        Account result = auth.login("testadmin1", "password123");
+
+        assertSame(admin, result);
+        assertTrue(result instanceof Admin);
+    }
+
+    @Test
+    void adminIsNotVerifiedPublisher() {
+        Admin admin = new Admin("testadmin2", "testadmin2@example.com", "password123");
+        assertFalse(auth.isVerifiedPublisher(admin));
+    }
+
     @Test
     void getSingletonAlwaysReturnsSameInstance() {
         assertSame(AuthenticationSystem.getSingleton(), AuthenticationSystem.getSingleton());
+    }
+
+    @Test
+    void validSignUpDetailsHaveNoErrors() {
+        assertTrue(auth.validateSignUp("newreader", "newreader@example.com", "password123").isEmpty());
+    }
+
+    @Test
+    void emptyUsernameIsRejected() {
+        assertTrue(auth.validateSignUp("  ", "user@example.com", "password123")
+                .contains(AuthenticationSystem.USERNAME_REQUIRED));
+    }
+
+    @Test
+    void badEmailIsRejected() {
+        assertTrue(auth.validateSignUp("emailtest", "notanemail", "password123")
+                .contains(AuthenticationSystem.INVALID_EMAIL));
+    }
+
+    @Test
+    void emptyPasswordIsRejected() {
+        assertTrue(auth.validateSignUp("passtest", "passtest@example.com", "")
+                .contains(AuthenticationSystem.PASSWORD_REQUIRED));
+    }
+
+    @Test
+    void passwordOf72CharactersIsAccepted() {
+        assertTrue(auth.validateSignUp("longpass", "longpass@example.com", "a".repeat(72)).isEmpty());
+    }
+
+    @Test
+    void passwordOf73CharactersIsRejected() {
+        assertTrue(auth.validateSignUp("toolong", "toolong@example.com", "a".repeat(73))
+                .contains(AuthenticationSystem.PASSWORD_TOO_LONG));
+    }
+
+    @Test
+    void nonEnglishPasswordCharactersAreRejected() {
+        assertTrue(auth.validateSignUp("accenttest", "accent@example.com", "café123")
+                .contains(AuthenticationSystem.PASSWORD_CHARACTERS));
+    }
+
+    @Test
+    void twoBadFieldsGiveTwoErrors() {
+        assertEquals(2, auth.validateSignUp("", "notanemail", "password123").size());
     }
 
 }

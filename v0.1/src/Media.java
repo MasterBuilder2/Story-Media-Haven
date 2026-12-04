@@ -47,6 +47,18 @@ public class Media {
         updateRating();
     }
 
+    // FR 3.1.12: admin removes a review, then the average is recalculated
+    public boolean removeReview(Review r) {
+        if (r == null) {
+            return false;
+        }
+        boolean removed = reviewList.remove(r);
+        if (removed) {
+            updateRating();
+        }
+        return removed;
+    }
+
     public void viewDetails() {
         System.out.println("Title: " + getTitle());
         System.out.println("Release Date: " + getReleaseDate().toString());
