@@ -147,9 +147,10 @@ public class LoginPanel extends StackPane {
         }
         if (!AuthenticationSystem.getSingleton().isVerifiedPublisher(account)) {
             //Alternative Flow 3 == publisher status verification fails
-            showError("We couldn't verify your publisher account",
-                    "Log in again to keep submitting your title.");
+            showError("Your publisher account isn't verified yet",
+                    "An administrator must verify your account before you can submit titles.");
             AccountSession.getSINGLETON().clearSession();
+
             return;
         }
         AccountSession.getSINGLETON().setCurrentAccount(account);
