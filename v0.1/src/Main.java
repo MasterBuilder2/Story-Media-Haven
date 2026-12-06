@@ -33,6 +33,8 @@ public class Main {
         Movie m1 = new Movie("Marvel's The Avengers",new Date(4,5,2012),"American Superhero film based on," +
                 "the Marvel Comics superhero team the Avengers.","Joss Whedon",143);
 
+
+
         //Adding Media to the catalog database
         Search.getSINGLETON().addMedia(b1);
         Search.getSINGLETON().addMedia(b2);
@@ -52,6 +54,9 @@ public class Main {
         auth.signUp(publisher);
         auth.signUp(new User("reader", "reader@example.com", "password123"));
         auth.signUp(new Publisher("newpublisher", "newpublisher@example.com", "password123", "New Press"));
+
+        User random = new User("Random", "Random@example.com", "password123");
+        random.submitReview(m1,5,"I really like this media.");
     }
 
     public static void showLogin() {
